@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta name="robots" content="noindex">
+<title>Belajar Dulu Yuk</title>
+<meta name="theme-color" content="#E4EDE8">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Belajar Yuk">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="ikon-180.png">
+<link rel="icon" href="ikon-192.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<section id="rumah" class="layar">
+  <header><h1>Belajar Dulu Yuk</h1><button id="keOrtu" class="tepi">Orang tua</button></header>
+  <p id="pesan" role="status"></p>
+  <div id="rak"></div>
+  <div id="kosong" hidden>
+    <img src="img/panda.png" alt="">
+    <h2>Belum ada video</h2>
+    <p>Buka menu orang tua, lalu tempel tautan YouTube pilihan Anda.</p>
+    <button id="tambahAwal" class="utama">Tambah video</button>
+  </div>
+</section>
+
+<section id="tonton" class="layar" hidden>
+  <div id="bingkai"></div>
+  <nav><button id="pulang" aria-label="Kembali ke daftar video"><svg viewBox="0 0 24 24"><path d="M4 11.5 12 4l8 7.5V20h-5.5v-5h-5v5H4z"/></svg></button>
+  <div id="jejak" aria-hidden="true"><i></i></div></nav>
+</section>
+
+<section id="soal" class="layar" hidden>
+  <div class="tanya"><button id="ulang" aria-label="Ulangi pertanyaan"><svg viewBox="0 0 24 24"><path d="M3 9v6h4l5 4V5L7 9zM15 8.5a5 5 0 0 1 0 7M17.5 5.5a9 9 0 0 1 0 13" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/></svg></button><p id="teks"></p></div>
+  <div id="pilihan"></div>
+</section>
+
+<section id="lanjut" class="layar tengah" hidden>
+  <img src="img/monyet.png" alt=""><button id="tblLanjut" class="utama besar">Lanjut nonton</button>
+</section>
+
+<section id="istirahat" class="layar tengah" hidden>
+  <img src="img/kucing.png" alt=""><h2>Videonya istirahat dulu</h2><p>Besok kita nonton lagi, ya.</p>
+  <button id="ortuIstirahat" class="tepi">Orang tua</button>
+</section>
+
+<section id="pin" class="layar tengah" hidden>
+  <h2 id="pinJudul"></h2><p id="pinKet"></p><div id="titik" aria-live="polite"></div><div id="tombolPin"></div>
+  <button id="pinBatal" class="tepi">Batal</button>
+</section>
+
+<section id="ortu" class="layar" hidden>
+  <header><h1>Orang tua</h1><button id="selesai" class="tepi">Selesai</button></header>
+  <div id="tab" role="tablist"><button data-t="video">Video</button><button data-t="hasil">Hasil</button><button data-t="atur">Atur</button></div>
+  <div id="t-video">
+    <form id="formVideo"><label for="tautan">Tautan video atau playlist YouTube</label>
+    <input id="tautan" inputmode="url" autocomplete="off" placeholder="https://youtu.be/..."><button class="utama">Tambah</button></form>
+    <p id="ketVideo" role="status"></p><ul id="daftar"></ul>
+  </div>
+  <div id="t-hasil" hidden></div>
+  <div id="t-atur" hidden></div>
+</section>
+<script src="logika.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
