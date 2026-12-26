@@ -19,6 +19,7 @@ function gecko([base]){
 const gift=svg(`<rect x="22" y="63" width="116" height="86" rx="13" fill="var(--clay)"/><path d="M68 65h24v84H68Z"/><g class="lid"><path d="M80 47C-23 42 59-31 80 47C101-31 183 42 80 47Z"/><rect x="12" y="44" width="136" height="32" rx="9" fill="#ff825c"/><rect x="65" y="40" width="30" height="38" rx="6"/></g>`,'gift');
 function prize(name){
  const eyes='<path d="M61 75h1M99 75h1" stroke-width="10"/><path fill="none" d="M71 87q9 12 18 0"/>';
+ if(Piknik.pets.includes(name))return pet(name,'#ffb26e');
  switch(name){
  case 'Kucing':return cat;
  case 'Ayam':return svg(`<path fill="var(--clay)" d="M59 53Q24 8 63 24Q86-11 97 26Q141 13 105 58Z"/><circle cx="80" cy="88" r="59" fill="white"/>${eyes}<path d="M57 94L80 80L103 94L80 110Z"/>`);
