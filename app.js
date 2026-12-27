@@ -16,11 +16,17 @@ const synth=window.speechSynthesis;let suara=null;
 const cariSuara=()=>{const v=synth?synth.getVoices().filter(v=>/^(id|in)([-_]|$)/i.test(v.lang)):[];suara=v.find(x=>/google|damayanti|gadis/i.test(x.name))||v[0]||null};
 if(synth){cariSuara();synth.addEventListener?.('voiceschanged',cariSuara)}
 let ucapan;
-function bicara(teks){return new Promise(ok=>{if(!synth)return setTimeout(ok,1500);
+// Rekaman di audio/ dipakai lebih dulu, supaya anak tetap dapat petunjuk di HP tanpa suara Indonesia.
+const pemutarSuara=new Audio();let giliranSuara=0,lepasSuara=null;
+function diamkan(){giliranSuara++;pemutarSuara.pause();synth?.cancel();lepasSuara?.()}
+const rekaman=k=>new Promise(ok=>{const a=pemutarSuara,selesai=h=>{clearTimeout(t);a.onended=a.onerror=null;lepasSuara=null;ok(h)},t=setTimeout(()=>selesai(false),6000);
+ lepasSuara=()=>selesai(true);a.onended=()=>selesai(true);a.onerror=()=>selesai(false);a.src='audio/'+namaSuara(k)+'.mp3';a.play().catch(()=>selesai(false))});
+async function bicara(teks){diamkan();const g=giliranSuara;for(const k of pecah(teks)){if(g!==giliranSuara)return;if(!await rekaman(k)&&g===giliranSuara)await suaraHP(k)}}
+function suaraHP(teks){return new Promise(ok=>{if(!synth)return setTimeout(ok,1500);
  synth.cancel();const u=ucapan=new SpeechSynthesisUtterance(teks);u.lang='id-ID';if(suara)u.voice=suara;u.rate=.85;u.pitch=1.1;
  const batas=setTimeout(ok,1800+teks.length*110);u.onend=u.onerror=()=>{clearTimeout(batas);ok()};setTimeout(()=>synth.speak(u),60)})}
 let ac;function nada(...f){try{ac=ac||new(window.AudioContext||webkitAudioContext)();ac.resume();f.forEach((h,i)=>{const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+i*.13;o.type='triangle';o.frequency.value=h;g.gain.setValueAtTime(.2,t);g.gain.exponentialRampToValueAtTime(.001,t+.3);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+.32)})}catch{}}
-addEventListener('pointerup',()=>{if(synth){const u=new SpeechSynthesisUtterance(' ');u.volume=0;synth.speak(u)}try{ac=ac||new(window.AudioContext||webkitAudioContext)();ac.resume()}catch{}},{once:true});
+addEventListener('pointerup',()=>{if(!giliranSuara){pemutarSuara.src='audio/halo.mp3';pemutarSuara.muted=true;pemutarSuara.play().then(()=>{if(!giliranSuara)pemutarSuara.pause()}).catch(()=>{}).finally(()=>pemutarSuara.muted=false)}if(synth){const u=new SpeechSynthesisUtterance(' ');u.volume=0;synth.speak(u)}try{ac=ac||new(window.AudioContext||webkitAudioContext)();ac.resume()}catch{}},{once:true});
 
 /* Rak video */
 const gambarV=v=>v.gambar||(v.id?`https://i.ytimg.com/vi/${v.id}/mqdefault.jpg`:'');
@@ -80,21 +86,20 @@ setInterval(()=>{const now=Date.now(),d=Math.min(2,(now-detikAkhir)/1000);detikA
  const p=Math.min(1,sejakSoal/(S.jeda*60)),t=matchMedia('(orientation:landscape) and (max-height:520px)').matches;$('#jejak i').style.transform=t?`scaleY(${p})`:`scaleX(${p})`;
  if(habis())return waktuHabis();
  if(p>=1){sejakSoal=0;$('#jejak i').style.transform='';henti();mulaiSoal(false)}},1000);
-document.addEventListener('visibilitychange',()=>{if(document.hidden){henti();synth?.cancel();simpan()}});
+document.addEventListener('visibilitychange',()=>{if(document.hidden){henti();diamkan();simpan()}});
 function waktuHabis(){simpan();henti();sesi++;buka('istirahat');bicara('Videonya istirahat dulu. Ayo main yang lain!')}
 
 /* Soal */
 let sesi=0,diam=0,tanyaKini='';
 const balon=w=>{const s=document.createElementNS('http://www.w3.org/2000/svg','svg');s.setAttribute('viewBox','0 0 100 130');s.innerHTML=`<path d="M50 104q-9 10 0 24" fill="none" stroke="#50695F" stroke-width="2.5"/><path d="M50 4c25 0 41 19 41 43 0 27-22 50-38 53l5 8H42l5-8C31 97 9 74 9 47 9 23 25 4 50 4z" fill="${WARNA[w]}" stroke="#17352E" stroke-width="2.5" stroke-linejoin="round"/>`;return s};
 const gbr=n=>{const g=buat('img');g.src='img/'+n.replace(' ','-')+'.png';g.alt='';return g};
-const sebut=(k,x)=>k==='huruf'?'huruf '+x:k==='warna'?'warna '+x:x;
 async function mulaiSoal(coba){
  const s=++sesi,ok=()=>s===sesi&&layar==='soal',q=buatSoal(S),{k,j,opsi}=q,ph=$('#pilihan');
  const isi=x=>k==='warna'?balon(x):k==='hewan'?gbr(x):buat('b',x);
  buka('soal');$('#teks').textContent='';ph.replaceChildren();
  let salah=0,selesai=false,bisa=0,timer;
  const tampil=t=>{$('#teks').textContent=t;return bicara(t)};
- if(q.kenalan){ph.dataset.n=1;const c=buat('div',null,'kartu kenalan');c.append(buat('b',j),gbr(HURUF[j]));ph.append(c);await tampil(`Ini huruf ${j}. ${j}, ${HURUF[j]}.`);await tunggu(900);if(!ok())return}
+ if(q.kenalan){ph.dataset.n=1;const c=buat('div',null,'kartu kenalan');const g=gbr(HURUF[j]);await g.decode().catch(()=>{});if(!ok())return;c.append(buat('b',j),g);ph.append(c);await tampil(`Ini huruf ${j}. ${j}, ${HURUF[j]}.`);await tunggu(900);if(!ok())return}
  ph.replaceChildren();ph.dataset.n=opsi.length;
  const kartu={};
  const usai=async(cobaKe,kalimat)=>{selesai=true;clearTimeout(timer);for(const x in kartu){kartu[x].classList.remove('goyang');kartu[x].classList.add(x===j?'benar':'redup')}
@@ -133,7 +138,7 @@ function masukOrtu(){if(!S.pin)return buatPin();mintaPin('PIN orang tua','',p=>p
 $('#keOrtu').onclick=$('#ortuIstirahat').onclick=$('#tambahAwal').onclick=masukOrtu;
 
 /* Menu orang tua */
-function bukaOrtu(t='video'){sesi++;henti();synth?.cancel();buka('ortu');for(const b of $('#tab').children)b.setAttribute('aria-selected',b.dataset.t===t);
+function bukaOrtu(t='video'){sesi++;henti();diamkan();buka('ortu');for(const b of $('#tab').children)b.setAttribute('aria-selected',b.dataset.t===t);
  for(const x of['video','hasil','atur'])$('#t-'+x).hidden=x!==t;({video:isiVideo,hasil:isiHasil,atur:isiAtur})[t]()}
 $('#tab').onclick=e=>e.target.dataset.t&&bukaOrtu(e.target.dataset.t);
 $('#selesai').onclick=()=>{rusak.clear();rumah()};
@@ -169,7 +174,7 @@ function isiBebas(lagi){if(!S.bebas)return[buat('p','Anak hanya bisa menonton vi
  return[k,f]}
 function isiAtur(){const w=$('#t-atur'),lagi=()=>{simpan();isiAtur()};w.replaceChildren(
  blok('Coba soal',buat('p','Lihat contoh soal sekarang. Tidak masuk hasil.','ket'),opsi([[1,'Coba satu soal']],null,()=>mulaiSoal(true))),
- blok('Suara',buat('p',suara?'Suara Indonesia siap: '+suara.name:'Suara bahasa Indonesia belum ditemukan di HP ini. Pasang lewat pengaturan teks-ke-ucapan.','ket'),opsi([[1,'Coba suara']],null,()=>bicara('Halo! Ayo belajar dulu, yuk.'))),
+ blok('Suara',buat('p','Suara sudah tersimpan di aplikasi. Kalau tidak terdengar, naikkan volume media HP.','ket'),opsi([[1,'Coba suara']],null,()=>bicara('Halo! Ayo belajar dulu, yuk.'))),
  blok('Bertanya setiap',opsi([[3,'3 menit'],[5,'5 menit'],[10,'10 menit']],n=>S.jeda===n,n=>{S.jeda=n;lagi()})),
  blok('Batas menonton per hari',opsi([[30,'30 menit'],[60,'1 jam'],[90,'1,5 jam'],[120,'2 jam']],n=>S.batas===n,n=>{S.batas=n;lagi()}),opsi([[15,'Tambah 15 menit hari ini']],null,()=>{hariIni().tambah+=15;lagi()}),buat('p',hariIni().tambah?`Tambahan hari ini: ${hariIni().tambah} menit`:'','ket')),
  blok('Isi YouTube',opsi([[false,'Hanya pilihan saya'],[true,'Semua YouTube']],n=>S.bebas===n,n=>{S.bebas=n;lagi()}),...isiBebas(lagi)),

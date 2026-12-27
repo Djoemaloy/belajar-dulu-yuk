@@ -80,3 +80,8 @@ input{width:100%;min-height:52px;border:2px solid var(--garis);border-radius:12p
 @media(orientation:portrait){.kartu.kenalan{flex-direction:column}.kartu.kenalan b{font-size:min(30vh,60vw)}.kartu.kenalan img{width:60%;height:auto;max-height:45%}}
 #formCari{display:flex;gap:8px;margin-bottom:14px}#formCari input{flex:1;min-width:0}#tutupCari{margin-bottom:14px}
 .kunci{display:grid;gap:8px;margin-top:12px}.blok .opsi+.ket{margin-top:8px}
+.tepi,.opsi button,#daftar button{min-height:48px}
+.kartu{position:relative}.kartu.benar{box-shadow:0 0 0 6px var(--tinta)}
+.kartu.benar::after{content:"✓";position:absolute;top:10px;right:10px;width:52px;height:52px;border-radius:50%;background:var(--tinta);color:#fff;font:600 34px/52px Fredoka,sans-serif;text-align:center}
+.opsi [aria-pressed=true]{border-color:var(--tinta);border-width:3px}.opsi [aria-pressed=true]::before{content:"✓ "}
+#tab [aria-selected=true]{border-color:var(--tinta)}

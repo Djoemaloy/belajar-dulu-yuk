@@ -40,4 +40,11 @@ function bacaTautan(s){
  if(p[0]==='playlist'&&/^[\w-]{12,}$/.test(l||''))return{list:l};
  return/^[\w-]{11}$/.test(v||'')?{id:v}:null;
 }
-if(typeof module!=='undefined')module.exports={WARNA,HURUF,POOL,KAT,mirip,mengukur,aturTingkat,buatSoal,bacaTautan,persen,tgl};
+// Semua kalimat yang diucapkan; tiap kalimat punya rekaman di audio/.
+const sebut=(k,x)=>k==='huruf'?'huruf '+x:k==='warna'?'warna '+x:x;
+const pecah=t=>t.match(/[^.!?]+[.!?]+/g).map(x=>x.trim());
+const namaSuara=k=>k.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')+(k.endsWith('?')?'-tanya':'');
+function semuaKalimat(){const s=['Betul!','Nanti kita coba lagi, ya.','Lihat yang bergoyang.','Ayo ketuk!','Videonya istirahat dulu.','Ayo main yang lain!','Halo!','Ayo belajar dulu, yuk.'];
+ for(const k of KAT)for(const x of POOL[k].flat()){const n=sebut(k,x);s.push(`Yang mana ${n}?`,`Itu ${n}.`,`Ini ${n}.`);if(k==='huruf')s.push(`${x}, ${HURUF[x]}.`)}
+ return[...new Set(s)]}
+if(typeof module!=='undefined')module.exports={sebut,pecah,namaSuara,semuaKalimat,WARNA,HURUF,POOL,KAT,mirip,mengukur,aturTingkat,buatSoal,bacaTautan,persen,tgl};
