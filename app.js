@@ -7,7 +7,7 @@ const habis=()=>hariIni().dtk>=(S.batas+hariIni().tambah)*60;
 const tunggu=ms=>new Promise(r=>setTimeout(r,ms));
 const buat=(t,isi,cls)=>{const e=document.createElement(t);if(isi!=null)e.textContent=isi;if(cls)e.className=cls;return e};
 let layar='rumah';
-function buka(id){layar=id;for(const s of document.querySelectorAll('.layar')){if(s.id==='tonton')continue;s.hidden=s.id!==id}
+function buka(id){if(id!=='tonton')lepas();layar=id;for(const s of document.querySelectorAll('.layar')){if(s.id==='tonton')continue;s.hidden=s.id!==id}
  // Pemutar tetap hidup saat soal tampil supaya iPhone tidak meminta ketukan ulang.
  $('#tonton').hidden=!['tonton','soal','lanjut'].includes(id);$('#tonton').classList.toggle('diam',id!=='tonton')}
 
@@ -50,24 +50,33 @@ let antre=S.video; // daftar yang sedang diputar: pilihan orang tua atau hasil p
 let P,siap=false,kini=-1,sejakSoal=0,gagal=0,detikAkhir=0;
 const muatApi=()=>window.YT?.Player?Promise.resolve():new Promise((ok,no)=>{window.onYouTubeIframeAPIReady=ok;const s=buat('script');s.src='https://www.youtube.com/iframe_api';s.onerror=()=>{s.remove();no()};document.head.append(s)});
 const awalan=v=>v.list?`https://www.youtube-nocookie.com/embed/videoseries?list=${v.list}&index=${v.ke||0}&`:`https://www.youtube-nocookie.com/embed/${v.id}?`;
-async function putar(i){
+// Aturan YouTube: pemutar tidak boleh ditutupi. Keluar dari layar tonton = pemutar dibuang, posisinya diingat.
+let buatan=0,sambung=null,loncat=0;
+function lepas(){if(!P)return;
+ if(siap){sambung={i:kini,id:P.getVideoData?.().video_id,detik:Math.floor(P.getCurrentTime?.()||0)};P.destroy?.()}
+ P=null;siap=false;buatan++;$('#bingkai').replaceChildren()}
+function lanjutkan(){const s=sambung?.i===kini?sambung:null;putar(kini,s)}
+async function putar(i,dari){
  if(habis())return waktuHabis();
- const v=antre[i];kini=i;buka('tonton');
+ let v=antre[i];kini=i;buka('tonton');loncat=dari?.detik||0;
  if(P&&siap){v.list?P.loadPlaylist({listType:'playlist',list:v.list,index:v.ke||0}):P.loadVideoById(v.id);return}
  if(P)return;
  const f=document.createElement('iframe');
  // Tanpa allow-popups dan allow-top-navigation: anak tidak bisa keluar ke YouTube.
  f.setAttribute('sandbox','allow-scripts allow-same-origin allow-presentation');
  f.allow='autoplay; encrypted-media; picture-in-picture';f.referrerPolicy='strict-origin-when-cross-origin';f.title='Video';
- f.src=awalan(v)+'enablejsapi=1&autoplay=1&playsinline=1&controls=0&rel=0&fs=0&disablekb=1&iv_load_policy=3&hl=id&origin='+encodeURIComponent(location.origin);
+ const asal=!v.list&&dari?.id?{...v,id:dari.id}:v,nomor=++buatan;
+ f.src=awalan(asal)+(loncat?'start='+loncat+'&':'')+'enablejsapi=1&autoplay=1&playsinline=1&controls=0&rel=0&fs=0&disablekb=1&iv_load_policy=3&hl=id&origin='+encodeURIComponent(location.origin);
  $('#bingkai').replaceChildren(f);P=true;
- try{await muatApi()}catch{P=null;return rumah('Internetnya belum tersambung. Coba lagi, ya.')}
- setTimeout(()=>{if(!siap&&P){P=null;$('#bingkai').replaceChildren();if(layar==='tonton')rumah('Video lama sekali dimuat. Coba lagi, ya.')}},20000);
- P=new YT.Player(f,{events:{onReady(){siap=true;if(layar==='tonton'){if(kini!==i)putar(kini);else P.playVideo()}else P.pauseVideo()},onStateChange:berubah,onError:galat}});
+ try{await muatApi()}catch{if(nomor!==buatan)return;P=null;return rumah('Internetnya belum tersambung. Coba lagi, ya.')}
+ if(nomor!==buatan)return;
+ setTimeout(()=>{if(nomor===buatan&&!siap&&P){P=null;$('#bingkai').replaceChildren();if(layar==='tonton')rumah('Video lama sekali dimuat. Coba lagi, ya.')}},20000);
+ P=new YT.Player(f,{events:{onReady(){if(nomor!==buatan)return;siap=true;if(layar==='tonton'){if(kini!==i)putar(kini);else P.playVideo()}else P.pauseVideo()},onStateChange:berubah,onError:galat}});
 }
 function henti(){if(siap)P.pauseVideo()}
 function berubah(e){
- if(e.data===1){if(layar!=='tonton')return P.pauseVideo();gagal=0;jaga()}
+ if(!P)return;
+ if(e.data===1){if(layar!=='tonton')return P.pauseVideo();if(loncat){if(P.getCurrentTime?.()<loncat-3)P.seekTo(loncat,true);loncat=0}gagal=0;jaga()}
  if(e.data===0&&layar==='tonton'){const v=antre[kini];if(!v)return;if(v.list){const l=P.getPlaylist()||[];if(P.getPlaylistIndex()<l.length-1)return;v.ke=0}berikut()}
 }
 // Bila anak mengetuk video saran di dalam pemutar, kembalikan ke pilihan orang tua.
@@ -108,7 +117,7 @@ async function mulaiSoal(coba){
   if(coba)return bukaOrtu();
   diam=cobaKe===-1?diam+1:0;
   if(diam>=2){diam=0;return buka('lanjut')}
-  buka('tonton');P.playVideo()};
+  lanjutkan()};
  const pilih=x=>{if(selesai||Date.now()<bisa)return;bisa=Date.now()+500;clearTimeout(timer);
   if(x===j){nada(523,659,784);return usai(salah+1,k==='huruf'?`Betul! ${j}, ${HURUF[j]}.`:`Betul! Ini ${sebut(k,j)}.`)}
   salah++;nada(300);kartu[x].classList.add('redup');
@@ -123,7 +132,7 @@ async function mulaiSoal(coba){
  await tampil(tanyaKini);if(ok()&&!selesai&&!salah)jadwal(0);
 }
 $('#ulang').onclick=()=>{if(tanyaKini&&$('#pilihan button:not(.redup)')&&!$('.benar'))bicara(tanyaKini)};
-$('#tblLanjut').onclick=()=>{buka('tonton');P.playVideo()};
+$('#tblLanjut').onclick=lanjutkan;
 $('#pulang').onclick=()=>rumah();
 
 /* PIN */
