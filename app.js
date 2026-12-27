@@ -20,13 +20,13 @@ let ucapan;
 const pemutarSuara=new Audio();let giliranSuara=0,lepasSuara=null;
 function diamkan(){giliranSuara++;pemutarSuara.pause();synth?.cancel();lepasSuara?.()}
 const rekaman=k=>new Promise(ok=>{const a=pemutarSuara,selesai=h=>{clearTimeout(t);a.onended=a.onerror=null;lepasSuara=null;ok(h)},t=setTimeout(()=>selesai(false),6000);
- lepasSuara=()=>selesai(true);a.onended=()=>selesai(true);a.onerror=()=>selesai(false);a.src='audio/'+namaSuara(k)+'.mp3';a.play().catch(()=>selesai(false))});
+ lepasSuara=()=>selesai(true);a.onended=()=>selesai(true);a.onerror=()=>selesai(false);a.src='audio/'+namaSuara(k)+'.mp3?v=4';a.play().catch(()=>selesai(false))});
 async function bicara(teks){diamkan();const g=giliranSuara;for(const k of pecah(teks)){if(g!==giliranSuara)return;if(!await rekaman(k)&&g===giliranSuara)await suaraHP(k)}}
 function suaraHP(teks){return new Promise(ok=>{if(!synth)return setTimeout(ok,1500);
  synth.cancel();const u=ucapan=new SpeechSynthesisUtterance(teks);u.lang='id-ID';if(suara)u.voice=suara;u.rate=.85;u.pitch=1.1;
  const batas=setTimeout(ok,1800+teks.length*110);u.onend=u.onerror=()=>{clearTimeout(batas);ok()};setTimeout(()=>synth.speak(u),60)})}
 let ac;function nada(...f){try{ac=ac||new(window.AudioContext||webkitAudioContext)();ac.resume();f.forEach((h,i)=>{const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+i*.13;o.type='triangle';o.frequency.value=h;g.gain.setValueAtTime(.2,t);g.gain.exponentialRampToValueAtTime(.001,t+.3);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+.32)})}catch{}}
-addEventListener('pointerup',()=>{if(!giliranSuara){pemutarSuara.src='audio/halo.mp3';pemutarSuara.muted=true;pemutarSuara.play().then(()=>{if(!giliranSuara)pemutarSuara.pause()}).catch(()=>{}).finally(()=>pemutarSuara.muted=false)}if(synth){const u=new SpeechSynthesisUtterance(' ');u.volume=0;synth.speak(u)}try{ac=ac||new(window.AudioContext||webkitAudioContext)();ac.resume()}catch{}},{once:true});
+addEventListener('pointerup',()=>{if(!giliranSuara){pemutarSuara.src='audio/halo.mp3?v=4';pemutarSuara.muted=true;pemutarSuara.play().then(()=>{if(!giliranSuara)pemutarSuara.pause()}).catch(()=>{}).finally(()=>pemutarSuara.muted=false)}if(synth){const u=new SpeechSynthesisUtterance(' ');u.volume=0;synth.speak(u)}try{ac=ac||new(window.AudioContext||webkitAudioContext)();ac.resume()}catch{}},{once:true});
 
 /* Rak video */
 const gambarV=v=>v.gambar||(v.id?`https://i.ytimg.com/vi/${v.id}/mqdefault.jpg`:'');
