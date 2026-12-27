@@ -13,11 +13,13 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="ikon-180.png">
 <link rel="icon" href="ikon-192.png">
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="style.css?v=2">
 </head>
 <body>
 <section id="rumah" class="layar">
   <header><h1>Belajar Dulu Yuk</h1><button id="keOrtu" class="tepi">Orang tua</button></header>
+  <form id="formCari" hidden><input id="cari" type="search" enterkeyhint="search" autocomplete="off" aria-label="Cari video YouTube" placeholder="Cari video"><button class="utama">Cari</button></form>
+  <button id="tutupCari" class="tepi" hidden>Kembali ke pilihan</button>
   <p id="pesan" role="status"></p>
   <div id="rak"></div>
   <div id="kosong" hidden>
@@ -64,7 +66,7 @@
   <div id="t-hasil" hidden></div>
   <div id="t-atur" hidden></div>
 </section>
-<script src="logika.js"></script>
-<script src="app.js"></script>
+<script src="logika.js?v=2"></script>
+<script src="app.js?v=2"></script>
 </body>
 </html>

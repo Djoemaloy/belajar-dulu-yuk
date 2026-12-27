@@ -1,5 +1,5 @@
 const $=s=>document.querySelector(s),KUNCI='bdy1';
-const AWAL={pin:null,video:[],jeda:3,batas:120,materi:{warna:true,hewan:true,huruf:true},tingkat:{warna:1,hewan:1,huruf:1},sejak:{warna:0,hewan:0,huruf:0},selesaiUkur:0,log:[],hari:{}};
+const AWAL={pin:null,video:[],jeda:3,batas:120,bebas:false,kunciYT:'',materi:{warna:true,hewan:true,huruf:true},tingkat:{warna:1,hewan:1,huruf:1},sejak:{warna:0,hewan:0,huruf:0},selesaiUkur:0,log:[],hari:{}};
 let S={...AWAL};try{S={...structuredClone(AWAL),...JSON.parse(localStorage.getItem(KUNCI)||'{}')}}catch{S=structuredClone(AWAL)}
 const simpan=()=>{S.log=S.log.slice(-3000);try{localStorage.setItem(KUNCI,JSON.stringify(S))}catch{}};
 const hariIni=()=>S.hari[tgl()]||(S.hari[tgl()]={dtk:0,tambah:0});
@@ -24,18 +24,29 @@ addEventListener('pointerup',()=>{if(synth){const u=new SpeechSynthesisUtterance
 
 /* Rak video */
 const gambarV=v=>v.gambar||(v.id?`https://i.ytimg.com/vi/${v.id}/mqdefault.jpg`:'');
-function rumah(pesan=''){henti();$('#pesan').textContent=pesan;const r=$('#rak');r.replaceChildren();
- S.video.forEach((v,i)=>{if(rusak.has(kunciV(v)))return;const b=buat('button'),g=buat('img');g.src=gambarV(v);g.alt='';b.append(g,buat('span',v.judul));b.onclick=()=>putar(i);r.append(b)});
- $('#kosong').hidden=S.video.length>0;buka(habis()?'istirahat':'rumah')}
+function rumah(pesan=''){henti();$('#pesan').textContent=pesan;isiRak(S.video);
+ const c=S.bebas&&!!S.kunciYT;$('#formCari').hidden=!c;$('#cari').value='';$('#tutupCari').hidden=true;
+ $('#kosong').hidden=c||S.video.length>0;buka(habis()?'istirahat':'rumah')}
+function isiRak(daftar){antre=daftar;const r=$('#rak');r.replaceChildren();
+ daftar.forEach((v,i)=>{if(rusak.has(kunciV(v)))return;const b=buat('button'),g=buat('img');g.src=gambarV(v);g.alt='';b.append(g,buat('span',v.judul));b.onclick=()=>putar(i);r.append(b)})}
+const polos=t=>new DOMParser().parseFromString(t,'text/html').documentElement.textContent;
+async function cariVideo(q){const p=new URLSearchParams({part:'snippet',type:'video',videoEmbeddable:'true',safeSearch:'strict',maxResults:'24',relevanceLanguage:'id',regionCode:'ID',q,key:S.kunciYT});
+ const r=await fetch('https://www.googleapis.com/youtube/v3/search?'+p),j=await r.json();
+ if(!r.ok)throw Error(/quota|rateLimit/i.test(JSON.stringify(j))?'Jatah mencari hari ini sudah habis. Besok bisa lagi.':'Kunci YouTube belum bisa dipakai. Orang tua perlu memeriksanya di menu Atur.');
+ return(j.items||[]).filter(x=>x.id?.videoId&&x.snippet.liveBroadcastContent!=='live').map(x=>({id:x.id.videoId,judul:polos(x.snippet.title)}))}
+$('#formCari').onsubmit=async e=>{e.preventDefault();const q=$('#cari').value.trim(),m=$('#pesan');if(!q)return;$('#cari').blur();m.textContent='Mencari...';
+ try{const h=await cariVideo(q);if(layar!=='rumah')return;isiRak(h);$('#tutupCari').hidden=false;m.textContent=h.length?'':'Tidak ada video yang cocok.'}catch(x){m.textContent=x instanceof TypeError?'Internetnya belum tersambung. Coba lagi, ya.':x.message}};
+$('#tutupCari').onclick=()=>rumah();
 
 /* Pemutar */
 const rusak=new Set(),kunciV=v=>v.id||v.list; // hanya untuk sesi ini; gangguan sesaat tidak menghapus video
+let antre=S.video; // daftar yang sedang diputar: pilihan orang tua atau hasil pencarian
 let P,siap=false,kini=-1,sejakSoal=0,gagal=0,detikAkhir=0;
 const muatApi=()=>window.YT?.Player?Promise.resolve():new Promise((ok,no)=>{window.onYouTubeIframeAPIReady=ok;const s=buat('script');s.src='https://www.youtube.com/iframe_api';s.onerror=()=>{s.remove();no()};document.head.append(s)});
 const awalan=v=>v.list?`https://www.youtube-nocookie.com/embed/videoseries?list=${v.list}&index=${v.ke||0}&`:`https://www.youtube-nocookie.com/embed/${v.id}?`;
 async function putar(i){
  if(habis())return waktuHabis();
- const v=S.video[i];kini=i;buka('tonton');
+ const v=antre[i];kini=i;buka('tonton');
  if(P&&siap){v.list?P.loadPlaylist({listType:'playlist',list:v.list,index:v.ke||0}):P.loadVideoById(v.id);return}
  if(P)return;
  const f=document.createElement('iframe');
@@ -51,14 +62,15 @@ async function putar(i){
 function henti(){if(siap)P.pauseVideo()}
 function berubah(e){
  if(e.data===1){if(layar!=='tonton')return P.pauseVideo();gagal=0;jaga()}
- if(e.data===0&&layar==='tonton'){const v=S.video[kini];if(!v)return;if(v.list){const l=P.getPlaylist()||[];if(P.getPlaylistIndex()<l.length-1)return;v.ke=0}berikut()}
+ if(e.data===0&&layar==='tonton'){const v=antre[kini];if(!v)return;if(v.list){const l=P.getPlaylist()||[];if(P.getPlaylistIndex()<l.length-1)return;v.ke=0}berikut()}
 }
 // Bila anak mengetuk video saran di dalam pemutar, kembalikan ke pilihan orang tua.
-function jaga(){const v=S.video[kini],id=P.getVideoData?.().video_id;if(!v||!id)return;
+function jaga(){const v=antre[kini],id=P.getVideoData?.().video_id;if(!v||!id)return;
+ if(S.bebas&&id!==v.id&&!(v.list&&P.getPlaylist()?.includes(id)))return;
  if(v.list){const l=P.getPlaylist();if(l?.length&&!l.includes(id))P.loadPlaylist({listType:'playlist',list:v.list,index:v.ke||0});else if(l?.length){v.ke=l.indexOf(id);simpan()}}
  else if(id!==v.id)P.loadVideoById(v.id)}
-function berikut(){const n=S.video.length;for(let d=1;d<=n;d++){const i=(kini+d)%n;if(!rusak.has(kunciV(S.video[i]))){return putar(i)}}rumah('Video belum bisa diputar. Orang tua bisa memeriksa daftarnya.')}
-function galat(e){const v=S.video[kini];if(!v)return;
+function berikut(){const n=antre.length;for(let d=1;d<=n;d++){const i=(kini+d)%n;if(!rusak.has(kunciV(antre[i]))){return putar(i)}}rumah('Video belum bisa diputar. Orang tua bisa memeriksa daftarnya.')}
+function galat(e){const v=antre[kini];if(!v)return;
  if(v.list&&++gagal<4&&[100,101,150].includes(e.data)){P.nextVideo();return}
  if([2,100,101,150].includes(e.data))rusak.add(kunciV(v));else if(++gagal>2)return rumah('Video belum bisa diputar. Coba lagi nanti.');
  if(layar==='tonton')berikut()}
@@ -149,11 +161,18 @@ function isiHasil(){const w=$('#t-hasil');w.replaceChildren();const h=hariIni(),
    if(S.selesaiUkur)b.append(buat('p',`Tingkat ${S.tingkat[k]} dari 3`,'ket'))}
   w.append(b)}
  w.append(buat('p','Persentase dari 7 hari terakhir, di HP ini saja.','ket'))}
+function isiBebas(lagi){if(!S.bebas)return[buat('p','Anak hanya bisa menonton video yang Anda tambahkan.','ket')];
+ const k=buat('p','Kolom cari muncul di halaman depan dan video saran boleh dibuka. Saringan YouTube menyala, tetapi tetap bisa ada yang lolos, jadi dampingi anak. Soal dan batas waktu tetap jalan.','ket');
+ if(S.kunciYT)return[k,opsi([[1,'Hapus kunci YouTube']],null,()=>{S.kunciYT='';lagi()})];
+ const f=buat('form',null,'kunci'),l=buat('label','Kunci YouTube (gratis, tersimpan di HP ini saja)'),i=buat('input'),b=buat('button','Simpan kunci','utama'),m=buat('p','','galat');l.htmlFor=i.id='kunciYT';i.autocomplete='off';i.placeholder='Tempel di sini';m.setAttribute('role','status');f.append(l,i,b,m);
+ f.onsubmit=async e=>{e.preventDefault();const x=i.value.trim();if(!x)return;m.textContent='Memeriksa...';S.kunciYT=x;try{await cariVideo('lagu anak');lagi()}catch(g){S.kunciYT='';m.textContent=g instanceof TypeError?'Internet belum tersambung. Coba lagi.':/Jatah/.test(g.message)?g.message:'Kunci ini belum bisa dipakai. Periksa lagi, atau tunggu 5 menit bila baru dibuat.'}};
+ return[k,f]}
 function isiAtur(){const w=$('#t-atur'),lagi=()=>{simpan();isiAtur()};w.replaceChildren(
  blok('Coba soal',buat('p','Lihat contoh soal sekarang. Tidak masuk hasil.','ket'),opsi([[1,'Coba satu soal']],null,()=>mulaiSoal(true))),
  blok('Suara',buat('p',suara?'Suara Indonesia siap: '+suara.name:'Suara bahasa Indonesia belum ditemukan di HP ini. Pasang lewat pengaturan teks-ke-ucapan.','ket'),opsi([[1,'Coba suara']],null,()=>bicara('Halo! Ayo belajar dulu, yuk.'))),
  blok('Bertanya setiap',opsi([[3,'3 menit'],[5,'5 menit'],[10,'10 menit']],n=>S.jeda===n,n=>{S.jeda=n;lagi()})),
  blok('Batas menonton per hari',opsi([[30,'30 menit'],[60,'1 jam'],[90,'1,5 jam'],[120,'2 jam']],n=>S.batas===n,n=>{S.batas=n;lagi()}),opsi([[15,'Tambah 15 menit hari ini']],null,()=>{hariIni().tambah+=15;lagi()}),buat('p',hariIni().tambah?`Tambahan hari ini: ${hariIni().tambah} menit`:'','ket')),
+ blok('Isi YouTube',opsi([[false,'Hanya pilihan saya'],[true,'Semua YouTube']],n=>S.bebas===n,n=>{S.bebas=n;lagi()}),...isiBebas(lagi)),
  blok('Materi',opsi(KAT.map(k=>[k,k[0].toUpperCase()+k.slice(1)]),k=>S.materi[k],k=>{S.materi[k]=!S.materi[k];if(!KAT.some(x=>S.materi[x]))S.materi[k]=true;lagi()})),
  blok('PIN',opsi([[1,'Ganti PIN']],null,buatPin)))}
 rumah();

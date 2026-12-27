@@ -78,3 +78,5 @@ input{width:100%;min-height:52px;border:2px solid var(--garis);border-radius:12p
 .batang{height:10px;background:var(--garis);border-radius:5px;margin:6px 0;overflow:hidden}.batang i{display:block;height:100%;background:var(--tinta)}
 .baris{display:flex;justify-content:space-between;gap:12px}
 @media(orientation:portrait){.kartu.kenalan{flex-direction:column}.kartu.kenalan b{font-size:min(30vh,60vw)}.kartu.kenalan img{width:60%;height:auto;max-height:45%}}
+#formCari{display:flex;gap:8px;margin-bottom:14px}#formCari input{flex:1;min-width:0}#tutupCari{margin-bottom:14px}
+.kunci{display:grid;gap:8px;margin-top:12px}.blok .opsi+.ket{margin-top:8px}
