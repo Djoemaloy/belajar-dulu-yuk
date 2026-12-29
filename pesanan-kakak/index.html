@@ -1,0 +1,30 @@
+<!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="robots" content="noindex"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Pesanan Kakak</title>
+<style>
+*{box-sizing:border-box;margin:0;font-family:system-ui,sans-serif}body{background:#f4f6f5;color:#111;padding-bottom:110px}
+header{background:#075e54;color:#fff;padding:18px;font-size:22px;font-weight:700}
+.c{background:#fff;margin:12px;border-radius:14px;padding:16px}.c b{font-size:21px}.c p{font-size:18px;margin-top:6px}.c .s{color:#555;font-size:16px}
+button{width:100%;border:0;border-radius:12px;background:#0b7a4b;color:#fff;font-size:19px;font-weight:700;padding:16px;margin-top:12px}
+.kecil{background:none;color:#555;font-size:15px;font-weight:400;text-decoration:underline;width:auto;padding:12px 16px 0 0;margin:0}
+#tambah{position:fixed;left:12px;right:12px;bottom:14px;width:auto;background:#fff;color:#075e54;border:3px solid #075e54}
+dialog{border:0;border-radius:16px;padding:18px;width:92%;max-width:420px}label{display:block;font-size:17px;margin-top:10px}
+input{width:100%;font-size:19px;padding:13px;border:2px solid #789;border-radius:10px;margin-top:6px}
+</style></head><body>
+<header>Pesanan Kakak<div style="font-size:14px;font-weight:400">CONTOH, jangan untuk pesanan sungguhan</div></header><main id="d"></main>
+<button id="tambah">+ TAMBAH PESANAN</button>
+<dialog id="f"><form method="dialog"><label>Nama pembeli<input id="n" required></label><label>Titip apa?<input id="b" required placeholder="Matcha 2 bungkus"></label>
+<button value="ok">SIMPAN</button><button class="kecil" value="batal" formnovalidate>Batal</button></form></dialog>
+<script>
+const S=['belum dibeli','sudah dibeli','sudah dikirim'],T=['SUDAH DIBELI','SUDAH DIKIRIM','KABARI LEWAT WA'];
+let L=[{n:'Rina',b:'Matcha 2 bungkus',s:0},{n:'Dewi',b:'Tas 1',s:1},{n:'Sari',b:'KitKat 3 kotak',s:2}],mem;
+try{mem=localStorage;const x=mem.getItem('pk3');if(x)L=JSON.parse(x)}catch(e){}
+const simpan=()=>{try{mem.setItem('pk3',JSON.stringify(L))}catch(e){}};
+function el(t,txt,c){const e=document.createElement(t);e.textContent=txt;if(c)e.className=c;return e}
+function gambar(){d.textContent='';L.forEach((o,i)=>{const c=el('div','','c');c.append(el('b',o.n),el('p',o.b),el('p','Sekarang: '+S[o.s],'s'));
+const u=el('button',T[o.s]);u.onclick=()=>{if(o.s<2){o.s++;simpan();gambar()}else location.href='https://wa.me/?text='+encodeURIComponent('Halo Kak '+o.n+', pesanan '+o.b+' sudah dikirim ya. Terima kasih!')};c.append(u);
+if(o.s){const m=el('button','Salah tekan? Kembalikan','kecil');m.onclick=()=>{o.s--;simpan();gambar()};c.append(m)}
+const h=el('button','Hapus','kecil');h.onclick=()=>{if(confirm('Hapus pesanan '+o.n+'?')){L.splice(i,1);simpan();gambar()}};c.append(h);d.append(c)});
+if(!L.length)d.append(el('p','Belum ada pesanan. Tekan tombol di bawah.','c'))}
+tambah.onclick=()=>{n.value=b.value='';f.returnValue='';f.showModal()};
+f.onclose=()=>{if(f.returnValue==='ok'&&n.value.trim()&&b.value.trim()){L.unshift({n:n.value.trim(),b:b.value.trim(),s:0});simpan();gambar()}};
+gambar();
+</script></body></html>
